@@ -1,49 +1,63 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Dashboard from "./Dashboard";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const sections = [
+const STORY_SECTIONS = [
   {
-    id: "hero",
+    id: "intro",
     number: "01",
-    eyebrow: "Immersive Intro",
-    title: "Welcome to Aethera, the AI-powered life decision engine.",
+    eyebrow: "Intro",
+    title: "Every decision creates a new universe",
     description:
-      "Aethera simulates futures before humans commit to them, turning ambition, uncertainty, and market complexity into cinematic clarity.",
-    detail: "Interactive film / startup reveal"
+      "NeuroSphere turns uncertainty into a cinematic intelligence layer, modeling millions of possible futures across life, health, work, and innovation."
   },
   {
     id: "problem",
     number: "02",
-    eyebrow: "The Problem",
-    title: "Modern life choices feel chaotic, fragmented, and emotionally expensive.",
+    eyebrow: "Problem",
+    title: "Humans are forced to navigate life through noise, not signal.",
     description:
-      "People face career pivots, health tradeoffs, relocation risk, and financial pressure without a system that can model consequences in real time.",
-    detail: "Glitch state / overload"
+      "Career pivots, funding pressure, family tradeoffs, and health uncertainty collide at once. The result is paralysis, regret, and reactive decisions."
   },
   {
     id: "solution",
     number: "03",
-    eyebrow: "The Solution",
-    title: "Aethera turns complexity into an intelligent decision cockpit.",
+    eyebrow: "Solution",
+    title: "NeuroSphere maps complexity into a living neural universe.",
     description:
-      "It fuses personal context, predictive AI, and adaptive simulations into a calm interface that recommends next moves with confidence scores and scenario projections.",
-    detail: "Futuristic interface / clean signal"
+      "Its AI engine transforms chaos into connected decision nodes, forecasting outcomes and surfacing the highest-upside path in real time."
+  },
+  {
+    id: "dashboard",
+    number: "04",
+    eyebrow: "Dashboard",
+    title: "A product interface built like mission control for your future.",
+    description:
+      "The command layer reveals predictive confidence, path generation, and live opportunity scanning inside a premium glass cockpit."
   },
   {
     id: "future",
-    number: "04",
+    number: "05",
     eyebrow: "Future Vision",
-    title: "From personal guidance to a living innovation lab for humanity.",
+    title: "From one human choice to a universe-scale innovation engine.",
     description:
-      "Every decision improves the intelligence layer, evolving Aethera into a global system that anticipates opportunity, reduces regret, and expands possibility.",
-    detail: "Infinite scale / cosmic finale"
+      "As the camera pulls outward, NeuroSphere becomes a platform for civilization design, not just personal productivity."
   }
 ];
 
-function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionChange, onPulse }) {
+function UIOverlay({
+  activeSection,
+  audioLevel,
+  hasStarted,
+  selectedNode,
+  onActivatePulse,
+  onNodeSelect,
+  onSectionChange,
+  onStart
+}) {
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -53,49 +67,55 @@ function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionCh
     }
 
     const mm = gsap.matchMedia();
-    const hero = container.querySelector(".hero-panel");
-    const cards = Array.from(container.querySelectorAll(".story-card"));
-    const navItems = Array.from(container.querySelectorAll(".floating-nav a"));
-    const progressLine = container.querySelector(".progress-line span");
+    const cards = Array.from(container.querySelectorAll("[data-story-card]"));
+    const navItems = Array.from(container.querySelectorAll(".story-nav-link"));
+    const introItems = container.querySelectorAll(".intro-kicker, .intro-title, .intro-copy, .intro-actions, .intro-stats");
 
     const introTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-    introTimeline
-      .fromTo(
-        ".hero-kicker, .hero-panel h1, .hero-panel p, .hero-actions, .hero-dashboard",
-        { y: 32, opacity: 0, filter: "blur(12px)" },
-        {
-          y: 0,
-          opacity: 1,
-          filter: "blur(0px)",
-          duration: 1.1,
-          stagger: 0.1
-        }
-      )
-      .fromTo(
-        cards,
-        { y: 60, opacity: 0.2, scale: 0.95 },
-        { y: 0, opacity: 1, scale: 1, duration: 1, stagger: 0.16 },
-        0.2
-      );
+    introTimeline.fromTo(
+      introItems,
+      { opacity: 0, y: 36, filter: "blur(14px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.05, stagger: 0.11 }
+    );
 
-    const cardTriggers = cards.map((card, index) =>
+    const triggers = STORY_SECTIONS.map((section) =>
       ScrollTrigger.create({
-        trigger: card,
-        start: "top 55%",
-        end: "bottom 45%",
-        onEnter: () => onSectionChange(sections[index].id),
-        onEnterBack: () => onSectionChange(sections[index].id),
-        onToggle: ({ isActive }) => {
-          navItems[index]?.classList.toggle("is-active", isActive);
-        }
+        trigger: `#${section.id}`,
+        start: "top center",
+        end: "bottom center",
+        onEnter: () => onSectionChange(section.id),
+        onEnterBack: () => onSectionChange(section.id)
       })
     );
 
-    mm.add("(min-width: 768px)", () => {
-      gsap.to(progressLine, {
+    mm.add("(min-width: 900px)", () => {
+      cards.forEach((card, index) => {
+        gsap.fromTo(
+          card,
+          { opacity: 0.24, y: 120, rotateX: -14, scale: 0.94 },
+          {
+            opacity: 1,
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 86%",
+              end: "top 36%",
+              scrub: 0.7,
+              onUpdate: ({ progress }) => {
+                navItems[index + 1]?.classList.toggle("is-active", progress > 0.2 && progress < 1);
+              }
+            }
+          }
+        );
+      });
+
+      gsap.to(".story-progress-fill", {
         scaleY: 1,
-        transformOrigin: "top center",
         ease: "none",
+        transformOrigin: "top center",
         scrollTrigger: {
           trigger: container,
           start: "top top",
@@ -103,47 +123,17 @@ function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionCh
           scrub: 0.8
         }
       });
-
-      cards.forEach((card) => {
-        gsap.fromTo(
-          card,
-          { opacity: 0.3, y: 120, scale: 0.92, rotateX: -12 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            rotateX: 0,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 82%",
-              end: "center 48%",
-              scrub: 0.9
-            }
-          }
-        );
-      });
-
-      gsap.to(hero, {
-        yPercent: 18,
-        opacity: 0.4,
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.9
-        }
-      });
     });
 
-    mm.add("(max-width: 767px)", () => {
+    mm.add("(max-width: 899px)", () => {
       cards.forEach((card) => {
         gsap.fromTo(
           card,
-          { opacity: 0.5, y: 40 },
+          { opacity: 0.45, y: 40 },
           {
             opacity: 1,
             y: 0,
+            duration: 0.8,
             ease: "power3.out",
             scrollTrigger: {
               trigger: card,
@@ -157,27 +147,27 @@ function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionCh
 
     return () => {
       introTimeline.kill();
-      cardTriggers.forEach((trigger) => trigger.kill());
       mm.revert();
+      triggers.forEach((trigger) => trigger.kill());
     };
   }, [onSectionChange]);
 
   return (
     <main
       ref={overlayRef}
-      className={`ui-overlay section-${activeSection} ${hasStarted ? "is-started" : "is-idle"}`}
-      style={{ "--audio-reactivity": 1 + audioLevel * 0.9 }}
+      className={`ui-overlay section-${activeSection}`}
+      style={{ "--audio-reactivity": 1 + audioLevel * 0.75 }}
     >
-      <aside className="floating-nav glass-panel" aria-label="Story progress">
-        <div className="progress-line">
-          <span />
+      <aside className="story-nav glass-panel" aria-label="Story navigation">
+        <div className="story-progress">
+          <span className="story-progress-fill" />
         </div>
-        {sections.map((section) => (
+        {STORY_SECTIONS.map((section) => (
           <a
             key={section.id}
+            className={`story-nav-link ${activeSection === section.id ? "is-active" : ""}`}
             href={`#${section.id}`}
-            className={activeSection === section.id ? "is-active" : ""}
-            onClick={() => onPulse()}
+            onClick={() => onActivatePulse()}
           >
             <span>{section.number}</span>
             {section.eyebrow}
@@ -185,61 +175,56 @@ function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionCh
         ))}
       </aside>
 
-      <section id="hero" className="hero-panel">
-        <span className="hero-kicker glass-chip">Cinematic Startup Weboreel</span>
-        <div className="hero-copy">
-          <h1>
-            The future does not need
-            <br />
-            more choices.
-            <br />
-            It needs orchestration.
-          </h1>
-          <p>
-            Aethera is a premium AI decision engine that visualizes pathways across life,
-            startups, careers, and innovation. Scroll to move through the story like a short
-            interactive film.
+      <section id="intro" className="intro-stage">
+        <div className="intro-panel glass-panel">
+          <span className="intro-kicker">NeuroSphere / AI Decision & Innovation Engine</span>
+          <h1 className="intro-title">Every decision creates a new universe</h1>
+          <p className="intro-copy">
+            An immersive product film for a billion-dollar future company. Scroll through a 3D
+            neural cosmos where AI translates uncertainty into momentum, clarity, and breakthrough
+            decisions.
           </p>
-        </div>
 
-        <div className="hero-actions">
-          <button type="button" className="neon-button" onClick={onStart}>
-            Start Experience
-          </button>
-          <a className="ghost-button" href="#problem" onClick={() => onPulse()}>
-            Enter Story Arc
-          </a>
-        </div>
+          <div className="intro-actions">
+            <button type="button" className="neon-button" onClick={onStart}>
+              Start Experience
+            </button>
+            <a className="ghost-button" href="#solution" onClick={() => onActivatePulse()}>
+              View AI Universe
+            </a>
+          </div>
 
-        <div className="hero-dashboard">
-          <div className="dashboard-card">
-            <span>Decision Intelligence</span>
-            <strong>14.2M futures modeled</strong>
-          </div>
-          <div className="dashboard-card">
-            <span>Signal State</span>
-            <strong>Clarity Index 94%</strong>
-          </div>
-          <div className="dashboard-card">
-            <span>Mode</span>
-            <strong>{hasStarted ? "Live Simulation" : "Standby Atmosphere"}</strong>
+          <div className="intro-stats">
+            <article className="stat-chip">
+              <span>Decision Accuracy</span>
+              <strong>98%</strong>
+            </article>
+            <article className="stat-chip">
+              <span>Future Paths Generated</span>
+              <strong>12.8M</strong>
+            </article>
+            <article className="stat-chip">
+              <span>Selected Node</span>
+              <strong>{selectedNode}</strong>
+            </article>
           </div>
         </div>
       </section>
 
       <section className="story-stack">
-        {sections.slice(1).map((section) => (
+        {STORY_SECTIONS.slice(1, 3).map((section) => (
           <article
             key={section.id}
             id={section.id}
-            className={`story-card story-card-${section.id}`}
-            onClick={onPulse}
+            className={`story-card story-card-${section.id} glass-panel`}
+            data-story-card="true"
+            onClick={() => onActivatePulse()}
           >
-            <div className="card-meta">
-              <span className="card-number">{section.number}</span>
+            <div className="story-head">
+              <span className="story-number">{section.number}</span>
               <div>
-                <span className="card-eyebrow">{section.eyebrow}</span>
-                <span className="card-detail">{section.detail}</span>
+                <span className="story-eyebrow">{section.eyebrow}</span>
+                <span className="story-meta">Cinematic narrative state</span>
               </div>
             </div>
             <h2>{section.title}</h2>
@@ -247,15 +232,41 @@ function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionCh
           </article>
         ))}
 
-        <section className="ending-panel glass-panel" onClick={onPulse}>
-          <span className="card-eyebrow">Finale</span>
-          <h2>Zooming out from one decision to an infinite universe of possibility.</h2>
-          <p>
-            The final camera move expands beyond the product and frames Aethera as a platform for
-            human progress. The result feels less like a slide deck and more like a premium launch
-            film.
-          </p>
+        <section id="dashboard" className="dashboard-stage" data-story-card="true">
+          <Dashboard
+            audioLevel={audioLevel}
+            hasStarted={hasStarted}
+            selectedNode={selectedNode}
+            onActivatePulse={onActivatePulse}
+            onNodeSelect={onNodeSelect}
+          />
         </section>
+
+        <article
+          id="future"
+          className="story-card story-card-future glass-panel"
+          data-story-card="true"
+          onClick={() => onActivatePulse()}
+        >
+          <div className="story-head">
+            <span className="story-number">05</span>
+            <div>
+              <span className="story-eyebrow">Future Vision</span>
+              <span className="story-meta">Final expansion sequence</span>
+            </div>
+          </div>
+          <h2>When intelligence compounds, one human choice becomes a species-scale advantage.</h2>
+          <p>
+            The ending sequence expands the decision graph into an infinite luminous field. It
+            frames NeuroSphere as the operating system for life design, startup invention, and
+            coordinated human progress.
+          </p>
+          <div className="future-burst" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </article>
       </section>
     </main>
   );

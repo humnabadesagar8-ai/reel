@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Experience from "./components/Experience";
 import UIOverlay from "./components/UIOverlay";
 import AudioManager from "./components/AudioManager";
@@ -8,56 +8,61 @@ function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
-  const [interactionPulse, setInteractionPulse] = useState(0);
+  const [activeSection, setActiveSection] = useState("intro");
   const [audioLevel, setAudioLevel] = useState(0);
-
-  const cinematicState = useMemo(
-    () => ({
-      isLoaded,
-      hasStarted,
-      activeSection,
-      interactionPulse,
-      audioLevel
-    }),
-    [isLoaded, hasStarted, activeSection, interactionPulse, audioLevel]
-  );
-
-  const triggerPulse = () => {
-    setInteractionPulse((value) => value + 1);
-  };
+  const [selectedNode, setSelectedNode] = useState("origin");
+  const [interactionPulse, setInteractionPulse] = useState(0);
 
   const handleStart = () => {
     setHasStarted(true);
-    triggerPulse();
+    setInteractionPulse((value) => value + 1);
+    window.requestAnimationFrame(() => {
+      document.getElementById("problem")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const handleNodeSelect = (nodeId) => {
+    setSelectedNode(nodeId);
+    setInteractionPulse((value) => value + 1);
   };
 
   return (
     <div className="app-shell">
-      <div className="ambient-chrome" aria-hidden="true">
-        <div className="chrome-orb chrome-orb-left" />
-        <div className="chrome-orb chrome-orb-right" />
-        <div className="vignette-layer" />
+      <div className="background-chrome" aria-hidden="true">
+        <div className="background-gradient background-gradient-a" />
+        <div className="background-gradient background-gradient-b" />
+        <div className="background-grid" />
+        <div className="background-vignette" />
       </div>
 
       {!isLoaded ? <LoadingScreen /> : null}
 
-      <Experience cinematicState={cinematicState} onLoaded={() => setIsLoaded(true)} />
-
-      <UIOverlay
-        hasStarted={hasStarted}
+      <Experience
         activeSection={activeSection}
         audioLevel={audioLevel}
-        onStart={handleStart}
+        hasStarted={hasStarted}
+        interactionPulse={interactionPulse}
+        selectedNode={selectedNode}
+        onLoaded={() => setIsLoaded(true)}
+        onNodeSelect={handleNodeSelect}
+      />
+
+      <UIOverlay
+        activeSection={activeSection}
+        audioLevel={audioLevel}
+        hasStarted={hasStarted}
+        selectedNode={selectedNode}
+        onActivatePulse={() => setInteractionPulse((value) => value + 1)}
+        onNodeSelect={handleNodeSelect}
         onSectionChange={setActiveSection}
-        onPulse={triggerPulse}
+        onStart={handleStart}
       />
 
       <AudioManager
-        isMuted={isMuted}
         hasStarted={hasStarted}
-        onToggleMute={() => setIsMuted((value) => !value)}
+        isMuted={isMuted}
         onLevelChange={setAudioLevel}
+        onToggleMute={() => setIsMuted((value) => !value)}
       />
     </div>
   );

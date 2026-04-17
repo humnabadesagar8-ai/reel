@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
 
 function LoadingScreen() {
-  const [progress, setProgress] = useState(8);
+  const [progress, setProgress] = useState(4);
 
   useEffect(() => {
     const startedAt = Date.now();
     const timer = window.setInterval(() => {
       const elapsed = Date.now() - startedAt;
-      const nextProgress = Math.min(96, 8 + elapsed / 26);
-      setProgress(nextProgress);
-    }, 60);
+      setProgress(Math.min(97, 4 + elapsed / 24));
+    }, 45);
 
     return () => {
       window.clearInterval(timer);
@@ -19,14 +18,14 @@ function LoadingScreen() {
   return (
     <div className="loading-screen">
       <div className="loading-panel glass-panel">
-        <span className="loading-kicker">Initializing Future Innovation Lab</span>
-        <h2>Building a cinematic decision universe.</h2>
-        <div className="loading-bar">
+        <span className="loading-kicker">Initializing NeuroSphere</span>
+        <h2>Rendering an AI universe for human decisions.</h2>
+        <div className="loading-track">
           <span style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
         <div className="loading-meta">
-          <span>{Math.round(progress)}%</span>
-          <span>Rendering volumetric environment and story cues</span>
+          <strong>{Math.round(progress)}%</strong>
+          <span>Calibrating cinematic environment, neural lattice, and mission interface.</span>
         </div>
       </div>
     </div>

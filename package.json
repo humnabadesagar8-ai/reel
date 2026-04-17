@@ -1,7 +1,8 @@
 {
-  "name": "startup-innovation-weboreel",
+  "name": "neurosphere-weboreel",
   "private": true,
   "version": "1.0.0",
+  "description": "Cinematic 3D NeuroSphere product demo built with React, Vite, Three.js, and GSAP.",
   "type": "module",
   "scripts": {
     "dev": "vite",
