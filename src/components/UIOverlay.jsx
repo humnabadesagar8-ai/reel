@@ -8,39 +8,42 @@ const sections = [
   {
     id: "hero",
     number: "01",
-    eyebrow: "Hackathon Launchpad",
-    title: "Startup Innovation Weboreel",
+    eyebrow: "Immersive Intro",
+    title: "Welcome to Aethera, the AI-powered life decision engine.",
     description:
-      "An immersive 3D story deck built to pitch the next wave of AI-native startups with cinematic motion, depth, and momentum.",
-    cta: "Scroll To Explore"
+      "Aethera simulates futures before humans commit to them, turning ambition, uncertainty, and market complexity into cinematic clarity.",
+    detail: "Interactive film / startup reveal"
   },
   {
     id: "problem",
     number: "02",
-    eyebrow: "Problem Statement",
-    title: "Innovation stalls when founders drown in fragmented insight.",
+    eyebrow: "The Problem",
+    title: "Modern life choices feel chaotic, fragmented, and emotionally expensive.",
     description:
-      "Startups lose velocity because research, validation, market signals, and execution planning live in disconnected tools and static slides."
+      "People face career pivots, health tradeoffs, relocation risk, and financial pressure without a system that can model consequences in real time.",
+    detail: "Glitch state / overload"
   },
   {
     id: "solution",
     number: "03",
-    eyebrow: "Solution",
-    title: "Meet NovaForge, an AI co-founder engine for startup execution.",
+    eyebrow: "The Solution",
+    title: "Aethera turns complexity into an intelligent decision cockpit.",
     description:
-      "NovaForge transforms raw ideas into validated roadmaps, live market intelligence, MVP blueprints, and investor-ready narratives through one adaptive intelligence layer."
+      "It fuses personal context, predictive AI, and adaptive simulations into a calm interface that recommends next moves with confidence scores and scenario projections.",
+    detail: "Futuristic interface / clean signal"
   },
   {
     id: "future",
     number: "04",
     eyebrow: "Future Vision",
-    title: "From startup studio to autonomous innovation ecosystem.",
+    title: "From personal guidance to a living innovation lab for humanity.",
     description:
-      "The platform grows into a real-time venture operating system that predicts market whitespace, coordinates teams, and continuously optimizes product-market fit."
+      "Every decision improves the intelligence layer, evolving Aethera into a global system that anticipates opportunity, reduces regret, and expands possibility.",
+    detail: "Infinite scale / cosmic finale"
   }
 ];
 
-function UIOverlay() {
+function UIOverlay({ hasStarted, activeSection, audioLevel, onStart, onSectionChange, onPulse }) {
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -50,97 +53,97 @@ function UIOverlay() {
     }
 
     const mm = gsap.matchMedia();
-    const cards = container.querySelectorAll(".story-card");
     const hero = container.querySelector(".hero-panel");
+    const cards = Array.from(container.querySelectorAll(".story-card"));
+    const navItems = Array.from(container.querySelectorAll(".floating-nav a"));
     const progressLine = container.querySelector(".progress-line span");
-    const heroTitle = container.querySelector(".hero-copy h1");
-    const heroBody = container.querySelector(".hero-copy p");
-    const heroMetrics = container.querySelectorAll(".metric-pill");
-    const navItems = container.querySelectorAll(".floating-nav a");
 
-    const revealTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-    revealTimeline
+    const introTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+    introTimeline
       .fromTo(
-        hero,
-        { opacity: 0, y: 30, filter: "blur(12px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.15 }
+        ".hero-kicker, .hero-panel h1, .hero-panel p, .hero-actions, .hero-dashboard",
+        { y: 32, opacity: 0, filter: "blur(12px)" },
+        {
+          y: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 1.1,
+          stagger: 0.1
+        }
       )
       .fromTo(
         cards,
-        { opacity: 0, y: 48, filter: "blur(10px)" },
-        {
-          opacity: 1,
-          y: 0,
-          filter: "blur(0px)",
-          duration: 0.9,
-          stagger: 0.16
-        },
-        0.24
-      )
-      .fromTo(
-        [heroTitle, heroBody, ...heroMetrics],
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.85, stagger: 0.08 },
-        0.18
+        { y: 60, opacity: 0.2, scale: 0.95 },
+        { y: 0, opacity: 1, scale: 1, duration: 1, stagger: 0.16 },
+        0.2
       );
+
+    const cardTriggers = cards.map((card, index) =>
+      ScrollTrigger.create({
+        trigger: card,
+        start: "top 55%",
+        end: "bottom 45%",
+        onEnter: () => onSectionChange(sections[index].id),
+        onEnterBack: () => onSectionChange(sections[index].id),
+        onToggle: ({ isActive }) => {
+          navItems[index]?.classList.toggle("is-active", isActive);
+        }
+      })
+    );
 
     mm.add("(min-width: 768px)", () => {
       gsap.to(progressLine, {
         scaleY: 1,
-        ease: "none",
         transformOrigin: "top center",
+        ease: "none",
         scrollTrigger: {
           trigger: container,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.6
+          scrub: 0.8
         }
       });
 
-      cards.forEach((card, index) => {
+      cards.forEach((card) => {
         gsap.fromTo(
           card,
+          { opacity: 0.3, y: 120, scale: 0.92, rotateX: -12 },
           {
-            y: 90,
-            opacity: 0.28,
-            scale: 0.94,
-            rotateX: -10
-          },
-          {
-            y: 0,
             opacity: 1,
+            y: 0,
             scale: 1,
             rotateX: 0,
             ease: "power3.out",
             scrollTrigger: {
               trigger: card,
               start: "top 82%",
-              end: "center 50%",
+              end: "center 48%",
               scrub: 0.9
             }
           }
         );
+      });
 
-        ScrollTrigger.create({
-          trigger: card,
-          start: "top center",
-          end: "bottom center",
-          onToggle: ({ isActive }) => {
-            navItems[index]?.classList.toggle("is-active", isActive);
-          }
-        });
+      gsap.to(hero, {
+        yPercent: 18,
+        opacity: 0.4,
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.9
+        }
       });
     });
 
     mm.add("(max-width: 767px)", () => {
-      cards.forEach((card, index) => {
+      cards.forEach((card) => {
         gsap.fromTo(
           card,
-          { y: 40, opacity: 0.45 },
+          { opacity: 0.5, y: 40 },
           {
-            y: 0,
             opacity: 1,
-            duration: 0.8,
+            y: 0,
             ease: "power3.out",
             scrollTrigger: {
               trigger: card,
@@ -149,84 +152,110 @@ function UIOverlay() {
             }
           }
         );
-
-        ScrollTrigger.create({
-          trigger: card,
-          start: "top center",
-          end: "bottom center",
-          onToggle: ({ isActive }) => {
-            navItems[index]?.classList.toggle("is-active", isActive);
-          }
-        });
       });
     });
 
     return () => {
-      revealTimeline.kill();
+      introTimeline.kill();
+      cardTriggers.forEach((trigger) => trigger.kill());
       mm.revert();
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     };
-  }, []);
+  }, [onSectionChange]);
 
   return (
-    <main ref={overlayRef} className="ui-overlay">
+    <main
+      ref={overlayRef}
+      className={`ui-overlay section-${activeSection} ${hasStarted ? "is-started" : "is-idle"}`}
+      style={{ "--audio-reactivity": 1 + audioLevel * 0.9 }}
+    >
       <aside className="floating-nav glass-panel" aria-label="Story progress">
         <div className="progress-line">
           <span />
         </div>
         {sections.map((section) => (
-          <a key={section.id} href={`#${section.id}`}>
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            className={activeSection === section.id ? "is-active" : ""}
+            onClick={() => onPulse()}
+          >
             <span>{section.number}</span>
             {section.eyebrow}
           </a>
         ))}
       </aside>
 
-      <section className="hero-panel">
-        <div className="glass-chip">Startup Innovation Intro</div>
+      <section id="hero" className="hero-panel">
+        <span className="hero-kicker glass-chip">Cinematic Startup Weboreel</span>
         <div className="hero-copy">
-          <h1>Startup Innovation Weboreel</h1>
+          <h1>
+            The future does not need
+            <br />
+            more choices.
+            <br />
+            It needs orchestration.
+          </h1>
           <p>
-            A futuristic scroll-driven pitch experience designed to make bold startup ideas feel
-            tangible, cinematic, and investment-ready.
+            Aethera is a premium AI decision engine that visualizes pathways across life,
+            startups, careers, and innovation. Scroll to move through the story like a short
+            interactive film.
           </p>
         </div>
-        <div className="metrics-row">
-          <div className="metric-pill">
-            <strong>360 Deg</strong>
-            Immersive background
-          </div>
-          <div className="metric-pill">
-            <strong>AI</strong>
-            Startup storytelling
-          </div>
-          <div className="metric-pill">
-            <strong>Live</strong>
-            Motion-driven pitch
-          </div>
-        </div>
+
         <div className="hero-actions">
-          <a className="neon-button" href="#problem">
-            Enter The Story
+          <button type="button" className="neon-button" onClick={onStart}>
+            Start Experience
+          </button>
+          <a className="ghost-button" href="#problem" onClick={() => onPulse()}>
+            Enter Story Arc
           </a>
-          <a className="ghost-button" href="#future">
-            See The Vision
-          </a>
+        </div>
+
+        <div className="hero-dashboard">
+          <div className="dashboard-card">
+            <span>Decision Intelligence</span>
+            <strong>14.2M futures modeled</strong>
+          </div>
+          <div className="dashboard-card">
+            <span>Signal State</span>
+            <strong>Clarity Index 94%</strong>
+          </div>
+          <div className="dashboard-card">
+            <span>Mode</span>
+            <strong>{hasStarted ? "Live Simulation" : "Standby Atmosphere"}</strong>
+          </div>
         </div>
       </section>
 
       <section className="story-stack">
-        {sections.map((section) => (
-          <article key={section.id} id={section.id} className="story-card">
+        {sections.slice(1).map((section) => (
+          <article
+            key={section.id}
+            id={section.id}
+            className={`story-card story-card-${section.id}`}
+            onClick={onPulse}
+          >
             <div className="card-meta">
               <span className="card-number">{section.number}</span>
-              <span className="card-eyebrow">{section.eyebrow}</span>
+              <div>
+                <span className="card-eyebrow">{section.eyebrow}</span>
+                <span className="card-detail">{section.detail}</span>
+              </div>
             </div>
             <h2>{section.title}</h2>
             <p>{section.description}</p>
-            {section.cta ? <span className="card-hint">{section.cta}</span> : null}
           </article>
         ))}
+
+        <section className="ending-panel glass-panel" onClick={onPulse}>
+          <span className="card-eyebrow">Finale</span>
+          <h2>Zooming out from one decision to an infinite universe of possibility.</h2>
+          <p>
+            The final camera move expands beyond the product and frames Aethera as a platform for
+            human progress. The result feels less like a slide deck and more like a premium launch
+            film.
+          </p>
+        </section>
       </section>
     </main>
   );
